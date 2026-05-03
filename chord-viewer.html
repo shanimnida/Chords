@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chord Chart</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Code+Pro:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0e17;
+  --surface: #1a1928;
+  --surface2: #23213a;
+  --accent: #e8c36a;
+  --accent2: #a78bfa;
+  --text: #fffffe;
+  --text-dim: #a7a9be;
+  --chord-color: #e8c36a;
+  --border: rgba(232,195,106,0.15);
+  --danger: #f87171;
+  --radius: 14px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Lato', sans-serif;
+  overscroll-behavior: none;
+}
+
+.screen { display: none; flex-direction: column; height: 100vh; height: 100dvh; }
+.screen.active { display: flex; }
+
+/* ══ SCREEN 1: LIBRARY ══ */
+#screen-library {
+  background: var(--bg);
+  background-image: radial-gradient(ellipse at 15% 10%, rgba(167,139,250,0.08) 0%, transparent 55%),
+                    radial-gradient(ellipse at 85% 90%, rgba(232,195,106,0.06) 0%, transparent 55%);
+}
+
+.lib-header {
+  padding: 1.2rem 1.2rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.lib-header h1 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--accent); }
+.lib-header .subtitle { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.1rem; }
+
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.icon-btn:active { transform: scale(0.92); background: var(--accent); color: var(--bg); }
+
+.setlist-area { flex: 1; overflow-y: auto; padding: 0.8rem 1.2rem; -webkit-overflow-scrolling: touch; }
+
+.setlist-empty { text-align: center; padding: 3rem 1rem; color: var(--text-dim); font-size: 0.85rem; line-height: 2; }
+.setlist-empty .big { font-size: 2.5rem; }
+.setlist-empty strong { color: var(--accent); }
+
+.song-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+  margin-bottom: 0.7rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.song-card:active { transform: scale(0.98); border-color: var(--accent); }
+
+.song-num { font-family: 'Source Code Pro', monospace; font-size: 0.7rem; color: var(--text-dim); min-width: 22px; }
+.song-info { flex: 1; min-width: 0; }
+.song-title { font-size: 0.95rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-meta { font-size: 0.68rem; color: var(--text-dim); margin-top: 0.15rem; font-family: 'Source Code Pro', monospace; }
+
+.song-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+
+.mini-btn {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.mini-btn:active { transform: scale(0.9); }
+.mini-btn.danger:active { background: var(--danger); color: #fff; border-color: var(--danger); }
+.mini-btn.edit:active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+.lib-footer {
+  padding: 0.8rem 1.2rem;
+  padding-bottom: calc(0.8rem + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.btn {
+  padding: 0.75rem 1.2rem;
+  border-radius: 50px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); flex: 1; }
+.btn.secondary { background: var(--surface2); flex-shrink: 0; }
+.btn.play-all { background: var(--accent2); color: #fff; border-color: var(--accent2); flex: 1; }
+
+/* ══ SCREEN 2: EDIT ══ */
+#screen-edit { background: var(--bg); }
+
+.edit-header {
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-shrink: 0;
+}
+.edit-header h2 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--accent); flex: 1; }
+
+.edit-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0.8rem; gap: 0.7rem; }
+
+.title-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  color: var(--text);
+  font-family: 'Lato', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  outline: none;
+  caret-color: var(--accent);
+  flex-shrink: 0;
+}
+.title-input::placeholder { color: rgba(167,169,190,0.4); font-weight: 400; }
+.title-input:focus { border-color: rgba(232,195,106,0.4); }
+
+textarea {
+  flex: 1;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  color: var(--text);
+  font-family: 'Source Code Pro', monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  padding: 1rem;
+  resize: none;
+  caret-color: var(--accent);
+  -webkit-overflow-scrolling: touch;
+}
+textarea::placeholder { color: rgba(167,169,190,0.35); }
+textarea:focus { border-color: rgba(232,195,106,0.4); }
+
+.edit-footer {
+  padding: 0.8rem;
+  padding-bottom: calc(0.8rem + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+/* ══ SCREEN 3: PERFORM ══ */
+#screen-perform { background: var(--bg); position: relative; }
+
+.perf-header {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-shrink: 0;
+}
+.perf-title-wrap { flex: 1; min-width: 0; }
+.perf-song-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.perf-song-pos { font-size: 0.62rem; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; font-family: 'Source Code Pro', monospace; }
+
+.perf-controls {
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  background: var(--surface);
+  flex-wrap: wrap;
+  row-gap: 0.4rem;
+}
+
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 0.3rem 0.6rem;
+}
+.ctrl-label { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); font-weight: 700; }
+
+.ctrl-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.12s;
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+.ctrl-btn:active { background: var(--accent); color: var(--bg); transform: scale(0.9); }
+
+.ctrl-val {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 0.82rem;
+  color: var(--accent);
+  min-width: 28px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.key-badge {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 0.72rem;
+  color: var(--accent2);
+  font-weight: 600;
+  background: rgba(167,139,250,0.12);
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  border: 1px solid rgba(167,139,250,0.2);
+  white-space: nowrap;
+}
+
+.mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-left: auto;
+  user-select: none;
+}
+.mode-toggle.active { background: rgba(232,195,106,0.12); border-color: rgba(232,195,106,0.4); }
+.mode-toggle-label { font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); font-weight: 700; }
+.mode-toggle.active .mode-toggle-label { color: var(--accent); }
+.mode-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); transition: background 0.15s; }
+.mode-toggle.active .mode-dot { background: var(--accent); }
+
+/* Swipe */
+.swipe-container { flex: 1; overflow: hidden; position: relative; }
+
+.swipe-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+  will-change: transform;
+}
+
+.swipe-slide {
+  min-width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem 1.1rem 2.5rem;
+}
+.swipe-slide::-webkit-scrollbar { display: none; }
+
+/* Song content */
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 1.3rem 0 0.6rem;
+  padding: 0.25rem 0.8rem;
+  background: rgba(167,139,250,0.12);
+  color: var(--accent2);
+  border-radius: 5px;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  border-left: 2px solid var(--accent2);
+}
+.section-label:first-child { margin-top: 0; }
+
+.chord-line {
+  color: var(--chord-color);
+  font-weight: 600;
+  font-family: 'Source Code Pro', monospace;
+  white-space: pre;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.lyric-line {
+  color: var(--text);
+  font-family: 'Lato', sans-serif;
+  white-space: pre-wrap;
+  line-height: 1.55;
+  margin-bottom: 0.45rem;
+}
+
+.lyric-block { margin-bottom: 0.2rem; }
+.empty-line { height: 0.5rem; }
+
+/* Chord-only */
+.chord-only-line {
+  font-family: 'Source Code Pro', monospace;
+  color: var(--chord-color);
+  font-weight: 600;
+  white-space: pre;
+  line-height: 2.4;
+  letter-spacing: 0.05em;
+}
+.chord-only-gap { height: 0.9rem; }
+
+/* Dots */
+.swipe-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.swipe-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); opacity: 0.35; transition: all 0.2s; }
+.swipe-dot.active { opacity: 1; background: var(--accent); width: 18px; border-radius: 3px; }
+
+/* Arrow hints */
+.swipe-hint {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: rgba(15,14,23,0.75);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  backdrop-filter: blur(4px);
+}
+.swipe-hint.left { left: 8px; }
+.swipe-hint.right { right: 8px; }
+.swipe-hint.visible { opacity: 0.65; }
+
+/* Bottom nav */
+.perf-nav {
+  display: flex;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  padding-bottom: var(--safe-bottom);
+  background: var(--bg);
+}
+.nav-btn {
+  flex: 1;
+  padding: 0.75rem 0.5rem;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  transition: color 0.15s;
+}
+.nav-btn .nav-icon { font-size: 1.15rem; }
+.nav-btn:active { color: var(--accent); }
+.nav-btn.dimmed { opacity: 0.3; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<!-- ══ SCREEN 1: LIBRARY ══ -->
+<div id="screen-library" class="screen active">
+  <div class="lib-header">
+    <div>
+      <h1>Chord Chart</h1>
+      <div class="subtitle">Your Setlist</div>
+    </div>
+    <button class="icon-btn" onclick="openAddSong()">＋</button>
+  </div>
+
+  <div class="setlist-area" id="setlist-area"></div>
+
+  <div class="lib-footer">
+    <button class="btn secondary" onclick="openAddSong()">+ Song</button>
+    <button class="btn play-all" onclick="playAll()" id="play-all-btn">▶ Play All</button>
+  </div>
+</div>
+
+<!-- ══ SCREEN 2: EDIT ══ -->
+<div id="screen-edit" class="screen">
+  <div class="edit-header">
+    <button class="icon-btn" onclick="cancelEdit()">←</button>
+    <h2 id="edit-title-label">Add Song</h2>
+  </div>
+  <div class="edit-body">
+    <input type="text" class="title-input" id="song-title-input" placeholder="Song title…" />
+    <textarea id="chord-input" placeholder="Paste chord chart here…
+
+[Verse]
+C
+The greatest day in history,
+F
+Death is beaten, you have rescued me,
+Am                       F
+Sing it out, Jesus is alive!
+
+[Chorus]
+C           F           Am
+Oh, happy day, happy day,
+G
+You washed my sin away"></textarea>
+  </div>
+  <div class="edit-footer">
+    <button class="btn secondary" onclick="cancelEdit()">Cancel</button>
+    <button class="btn primary" onclick="saveSong()">Save Song</button>
+  </div>
+</div>
+
+<!-- ══ SCREEN 3: PERFORM ══ -->
+<div id="screen-perform" class="screen">
+  <div class="perf-header">
+    <button class="icon-btn" onclick="exitPerform()">←</button>
+    <div class="perf-title-wrap">
+      <div class="perf-song-title" id="perf-song-title">—</div>
+      <div class="perf-song-pos" id="perf-song-pos"></div>
+    </div>
+  </div>
+
+  <div class="perf-controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Key</span>
+      <button class="ctrl-btn" id="btn-down" onclick="transpose(-1)">−</button>
+      <span class="ctrl-val" id="semi-disp">0</span>
+      <button class="ctrl-btn" id="btn-up" onclick="transpose(+1)">+</button>
+    </div>
+    <span class="key-badge" id="key-badge">—</span>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Size</span>
+      <button class="ctrl-btn" onclick="changeFont(-1)">−</button>
+      <button class="ctrl-btn" onclick="changeFont(+1)">+</button>
+    </div>
+    <div class="mode-toggle" id="mode-toggle" onclick="toggleChordOnly()">
+      <div class="mode-dot"></div>
+      <span class="mode-toggle-label" id="mode-label">Chords Only</span>
+    </div>
+  </div>
+
+  <div class="swipe-container" id="swipe-container">
+    <div class="swipe-track" id="swipe-track"></div>
+    <div class="swipe-hint left" id="hint-left">‹</div>
+    <div class="swipe-hint right" id="hint-right">›</div>
+    <div class="swipe-dots" id="swipe-dots"></div>
+  </div>
+
+  <div class="perf-nav">
+    <button class="nav-btn" id="nav-prev" onclick="goSong(-1)">
+      <span class="nav-icon">‹</span><span>Prev</span>
+    </button>
+    <button class="nav-btn" onclick="exitPerform()">
+      <span class="nav-icon">☰</span><span>Setlist</span>
+    </button>
+    <button class="nav-btn" id="nav-next" onclick="goSong(+1)">
+      <span class="nav-icon">›</span><span>Next</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ─── Note data ───
+const SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+
+// ─── State ───
+let songs = [];
+let editingIdx = -1;
+let performSongs = [];
+let currentIdx = 0;
+let semitones = 0;
+let fontSize = 15;
+let chordOnly = false;
+
+// ─── Persist ───
+function loadSongs() {
+  try { songs = JSON.parse(localStorage.getItem('chord_songs') || '[]'); } catch(e) { songs = []; }
+}
+function saveSongs() {
+  localStorage.setItem('chord_songs', JSON.stringify(songs));
+}
+
+// ─── Screens ───
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── Library ───
+function renderLibrary() {
+  const area = document.getElementById('setlist-area');
+  const playBtn = document.getElementById('play-all-btn');
+
+  if (!songs.length) {
+    area.innerHTML = `<div class="setlist-empty">
+      <div class="big">🎵</div><br>
+      No songs yet.<br>Tap <strong>＋</strong> to add your first song.<br><br>
+      <span style="font-size:0.75rem;opacity:0.6">Add multiple songs then swipe<br>between them during worship.</span>
+    </div>`;
+    playBtn.style.opacity = '0.4';
+    playBtn.onclick = null;
+    return;
+  }
+
+  playBtn.style.opacity = '1';
+  playBtn.onclick = playAll;
+
+  area.innerHTML = songs.map((s, i) => {
+    const key = detectKey(parseInput(s.content || ''));
+    return `<div class="song-card" onclick="playSong(${i})">
+      <span class="song-num">${i+1}</span>
+      <div class="song-info">
+        <div class="song-title">${escHtml(s.title || 'Untitled')}</div>
+        <div class="song-meta">Key ${key} · tap to perform</div>
+      </div>
+      <div class="song-actions" onclick="event.stopPropagation()">
+        <button class="mini-btn edit" onclick="openEditSong(${i})">✎</button>
+        <button class="mini-btn danger" onclick="deleteSong(${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteSong(i) {
+  if (!confirm(`Delete "${songs[i].title || 'Untitled'}"?`)) return;
+  songs.splice(i, 1);
+  saveSongs();
+  renderLibrary();
+}
+
+function playSong(i) {
+  performSongs = [...songs];
+  startPerform(i);
+}
+
+function playAll() {
+  if (!songs.length) return;
+  performSongs = [...songs];
+  startPerform(0);
+}
+
+// ─── Edit ───
+function openAddSong() {
+  editingIdx = -1;
+  document.getElementById('edit-title-label').textContent = 'Add Song';
+  document.getElementById('song-title-input').value = '';
+  document.getElementById('chord-input').value = '';
+  showScreen('screen-edit');
+  setTimeout(() => document.getElementById('song-title-input').focus(), 350);
+}
+
+function openEditSong(i) {
+  editingIdx = i;
+  document.getElementById('edit-title-label').textContent = 'Edit Song';
+  document.getElementById('song-title-input').value = songs[i].title || '';
+  document.getElementById('chord-input').value = songs[i].content || '';
+  showScreen('screen-edit');
+}
+
+function saveSong() {
+  const title = document.getElementById('song-title-input').value.trim() || 'Untitled';
+  const content = document.getElementById('chord-input').value.trim();
+  if (!content) { alert('Please paste a chord chart.'); return; }
+  if (editingIdx >= 0) songs[editingIdx] = { title, content };
+  else songs.push({ title, content });
+  saveSongs();
+  renderLibrary();
+  showScreen('screen-library');
+}
+
+function cancelEdit() { showScreen('screen-library'); }
+
+// ─── Perform ───
+function startPerform(idx) {
+  semitones = 0;
+  chordOnly = false;
+  fontSize = 15;
+  document.getElementById('mode-toggle').classList.remove('active');
+  document.getElementById('mode-label').textContent = 'Chords Only';
+  buildSlides();
+  goToSlide(idx, false);
+  showScreen('screen-perform');
+  setupSwipe();
+}
+
+function buildSlides() {
+  const track = document.getElementById('swipe-track');
+  const dots = document.getElementById('swipe-dots');
+  track.innerHTML = '';
+  dots.innerHTML = '';
+  performSongs.forEach((_, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'swipe-slide';
+    track.appendChild(slide);
+    const dot = document.createElement('div');
+    dot.className = 'swipe-dot';
+    dots.appendChild(dot);
+  });
+  renderAllSlides();
+}
+
+function renderAllSlides() {
+  document.querySelectorAll('.swipe-slide').forEach((slide, i) => {
+    const s = performSongs[i];
+    const sections = parseInput(s.content || '');
+    slide.innerHTML = chordOnly ? renderChordOnly(sections, semitones) : renderFull(sections, semitones);
+    applyFontToSlide(slide);
+  });
+}
+
+function goToSlide(idx, animate) {
+  if (animate === undefined) animate = true;
+  const n = performSongs.length;
+  currentIdx = Math.max(0, Math.min(n - 1, idx));
+
+  const track = document.getElementById('swipe-track');
+  if (!animate) { track.style.transition = 'none'; requestAnimationFrame(() => track.style.transition = ''); }
+  track.style.transform = `translateX(-${currentIdx * 100}%)`;
+
+  const song = performSongs[currentIdx];
+  document.getElementById('perf-song-title').textContent = song.title || 'Untitled';
+  document.getElementById('perf-song-pos').textContent = `${currentIdx + 1} of ${n}`;
+
+  const base = detectKey(parseInput(song.content || ''));
+  const disp = semitones !== 0 ? transposeNote(base === '—' ? 'C' : base, semitones) : base;
+  document.getElementById('key-badge').textContent = `Key of ${disp}`;
+  document.getElementById('semi-disp').textContent = (semitones >= 0 ? '+' : '') + semitones;
+
+  document.querySelectorAll('.swipe-dot').forEach((d, i) => d.classList.toggle('active', i === currentIdx));
+
+  document.getElementById('hint-left').classList.toggle('visible', currentIdx > 0);
+  document.getElementById('hint-right').classList.toggle('visible', currentIdx < n - 1);
+  document.getElementById('nav-prev').classList.toggle('dimmed', currentIdx === 0);
+  document.getElementById('nav-next').classList.toggle('dimmed', currentIdx === n - 1);
+}
+
+function goSong(delta) { goToSlide(currentIdx + delta); }
+function exitPerform() { showScreen('screen-library'); }
+
+function transpose(delta) {
+  semitones += delta;
+  renderAllSlides();
+  const song = performSongs[currentIdx];
+  const base = detectKey(parseInput(song.content || ''));
+  const disp = transposeNote(base === '—' ? 'C' : base, semitones);
+  document.getElementById('key-badge').textContent = `Key of ${disp}`;
+  document.getElementById('semi-disp').textContent = (semitones >= 0 ? '+' : '') + semitones;
+}
+
+function changeFont(delta) {
+  fontSize = Math.max(11, Math.min(24, fontSize + delta));
+  document.querySelectorAll('.swipe-slide').forEach(applyFontToSlide);
+}
+
+function applyFontToSlide(slide) {
+  slide.querySelectorAll('.chord-line,.lyric-line,.chord-only-line').forEach(el => el.style.fontSize = fontSize + 'px');
+}
+
+function toggleChordOnly() {
+  chordOnly = !chordOnly;
+  document.getElementById('mode-toggle').classList.toggle('active', chordOnly);
+  document.getElementById('mode-label').textContent = chordOnly ? 'Full Lyrics' : 'Chords Only';
+  renderAllSlides();
+}
+
+// ─── Swipe gesture ───
+function setupSwipe() {
+  const c = document.getElementById('swipe-container');
+  // Clone to remove old listeners
+  const fresh = c.cloneNode(true);
+  c.parentNode.replaceChild(fresh, c);
+  const el = document.getElementById('swipe-container');
+
+  let sx = 0, sy = 0, dragging = false, vertical = false;
+
+  el.addEventListener('touchstart', e => {
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    dragging = false; vertical = false;
+    document.getElementById('swipe-track').style.transition = 'none';
+  }, { passive: true });
+
+  el.addEventListener('touchmove', e => {
+    const dx = e.touches[0].clientX - sx;
+    const dy = e.touches[0].clientY - sy;
+    if (!dragging && !vertical) {
+      if (Math.abs(dy) > Math.abs(dx) + 4) { vertical = true; return; }
+      if (Math.abs(dx) > 8) dragging = true;
+    }
+    if (vertical || !dragging) return;
+    e.preventDefault();
+    const base = currentIdx * el.offsetWidth;
+    document.getElementById('swipe-track').style.transform = `translateX(${-base + dx}px)`;
+  }, { passive: false });
+
+  el.addEventListener('touchend', e => {
+    if (!dragging) return;
+    document.getElementById('swipe-track').style.transition = '';
+    const dx = e.changedTouches[0].clientX - sx;
+    if (dx < -el.offsetWidth * 0.28) goToSlide(currentIdx + 1);
+    else if (dx > el.offsetWidth * 0.28) goToSlide(currentIdx - 1);
+    else goToSlide(currentIdx);
+  });
+
+  // Mouse drag (desktop)
+  let md = false, mx = 0;
+  el.addEventListener('mousedown', e => { md = true; mx = e.clientX; document.getElementById('swipe-track').style.transition = 'none'; });
+  window.addEventListener('mousemove', e => {
+    if (!md) return;
+    const dx = e.clientX - mx;
+    document.getElementById('swipe-track').style.transform = `translateX(${-currentIdx * el.offsetWidth + dx}px)`;
+  });
+  window.addEventListener('mouseup', e => {
+    if (!md) return; md = false;
+    document.getElementById('swipe-track').style.transition = '';
+    const dx = e.clientX - mx;
+    if (dx < -el.offsetWidth * 0.25) goToSlide(currentIdx + 1);
+    else if (dx > el.offsetWidth * 0.25) goToSlide(currentIdx - 1);
+    else goToSlide(currentIdx);
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('screen-perform').classList.contains('active')) return;
+  if (e.key === 'ArrowRight') goSong(+1);
+  if (e.key === 'ArrowLeft') goSong(-1);
+});
+
+// ─── Chord engine ───
+const CHORD_RE = /([A-G][b#]?)(m(?:aj)?7?|maj7?|7|9|11|13|sus[24]?|add[29]?|dim7?|aug|6|5)?(?:\/([A-G][b#]?))?(?=[\s,]|$)/g;
+
+function noteIndex(n) {
+  let i = SHARP.indexOf(n); if (i >= 0) return i;
+  return FLAT.indexOf(n);
+}
+function transposeNote(note, steps) {
+  const i = noteIndex(note); if (i < 0) return note;
+  const ni = ((i + steps) % 12 + 12) % 12;
+  return (FLAT.includes(note) && !SHARP.includes(note)) ? FLAT[ni] : SHARP[ni];
+}
+function transposeChordLine(line, steps) {
+  if (!steps) return line;
+  CHORD_RE.lastIndex = 0;
+  return line.replace(CHORD_RE, (m, root, qual, bass) => {
+    return transposeNote(root, steps) + (qual||'') + (bass ? '/'+transposeNote(bass, steps) : '');
+  });
+}
+function isChordLine(line) {
+  const t = line.trim(); if (!t) return false;
+  CHORD_RE.lastIndex = 0;
+  const stripped = t.replace(CHORD_RE, '').replace(/\s/g,'');
+  CHORD_RE.lastIndex = 0;
+  return stripped.length === 0 && CHORD_RE.test(t);
+}
+function isSectionLabel(line) { return /^\[.+\]$/.test(line.trim()); }
+
+function parseInput(text) {
+  const lines = (text||'').split('\n');
+  const sections = []; let cur = { label: null, lines: [] };
+  for (const line of lines) {
+    if (isSectionLabel(line)) {
+      if (cur.lines.length || cur.label) sections.push(cur);
+      cur = { label: line.trim().replace(/[\[\]]/g,''), lines: [] };
+    } else cur.lines.push(line);
+  }
+  if (cur.lines.length || cur.label) sections.push(cur);
+  return sections;
+}
+
+function detectKey(sections) {
+  for (const s of sections) {
+    for (const line of s.lines) {
+      if (isChordLine(line)) {
+        CHORD_RE.lastIndex = 0;
+        const m = line.match(CHORD_RE);
+        if (m) { const mm = m[0].match(/^([A-G][b#]?)/); if (mm) return mm[1]; }
+      }
+    }
+  }
+  return '—';
+}
+
+function renderFull(sections, steps) {
+  let html = '';
+  for (const sec of sections) {
+    if (sec.label) html += `<div class="section-label">${escHtml(sec.label)}</div>`;
+    const lines = sec.lines; let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { html += `<div class="empty-line"></div>`; i++; continue; }
+      if (isChordLine(line)) {
+        const tc = transposeChordLine(line, steps);
+        const next = lines[i+1];
+        if (next !== undefined && next.trim() && !isChordLine(next) && !isSectionLabel(next)) {
+          html += `<div class="lyric-block"><div class="chord-line">${escHtml(tc)}</div><div class="lyric-line">${escHtml(next)}</div></div>`;
+          i += 2;
+        } else {
+          html += `<div class="lyric-block"><div class="chord-line">${escHtml(tc)}</div></div>`;
+          i++;
+        }
+      } else {
+        html += `<div class="lyric-line">${escHtml(line)}</div>`;
+        i++;
+      }
+    }
+  }
+  return html;
+}
+
+function renderChordOnly(sections, steps) {
+  let html = '';
+  for (const sec of sections) {
+    if (sec.label) html += `<div class="section-label">${escHtml(sec.label)}</div>`;
+    const lines = sec.lines; let i = 0; let had = false;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) {
+        if (had) html += `<div class="chord-only-gap"></div>`;
+        i++; continue;
+      }
+      if (isChordLine(line)) {
+        const tc = transposeChordLine(line, steps);
+        html += `<div class="chord-only-line">${escHtml(tc)}</div>`;
+        had = true;
+        // Skip lyric below — spacing is preserved by line-height, no text shown
+        const next = lines[i+1];
+        if (next !== undefined && next.trim() && !isChordLine(next) && !isSectionLabel(next)) i += 2;
+        else i++;
+      } else { i++; } // skip pure lyric
+    }
+  }
+  return html;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── Boot ───
+loadSongs();
+if (!songs.length) {
+  songs = [{
+    title: "Happy Day",
+    content: `[Verse]
+
+C
+The greatest day in history,
+F
+Death is beaten, you have rescued me,
+Am                       F
+Sing it out, Jesus is alive!
+C
+The empty cross, the empty grave,
+F
+Life eternal, you have won the day,
+Am                    F
+Shout it out, Jesus is alive!
+G
+He's alive!
+
+
+[Chorus]
+
+C           F           Am
+Oh, happy day, happy day,
+G
+You washed my sin away
+C           F           Am
+Oh, happy day, happy day,
+G                  C   F  Am
+I'll never be the same
+G
+Forever I am changed`
+  }];
+  saveSongs();
+}
+renderLibrary();
+</script>
+</body>
+</html>
